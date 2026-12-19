@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fffdf9"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://qdlqvskwuvkjtwkvwyhv.supabase.co; img-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'self';"><title>Fiocco · Wishlist di coppia</title>
+<link rel="icon" href="./bow.svg"><link rel="preload" href="./assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css"><script defer src="./assets/supabase.js"></script><script defer src="./assets/passkeys.js"></script><script defer src="./app.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="#esplora"><img src="./bow.svg" alt="">Fiocco</a>
+<nav aria-label="Navigazione principale"></nav><div id="account"></div>
+</div></header>
+<main class="wrap">
+<section class="hero">
+<div class="copy">
+<h1>Cosa desideri?<svg viewBox="0 0 60 52" aria-hidden="true"><path d="M21 45C18 36 1 18 10 11 17 5 24 16 24 23 30 3 48 0 50 11 53 24 28 36 21 45Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></h1>
+<p>Incolla il link di un prodotto per aggiungerlo alla tua wishlist.</p>
+<form id="import"><span id="linkIcon"></span><input aria-label="Link del prodotto" placeholder="Incolla il link del prodotto…" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="3000"><button class="primary" type="submit"></button></form>
+</div>
+<img class="mascot" src="./gift.svg" alt="">
+</section>
+<section id="content"></section>
+<footer>Fiocco <span>♡</span> <span id="footnote"></span></footer>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body></html>
