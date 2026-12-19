@@ -358,3 +358,17 @@ h3{font-size:22px;letter-spacing:-.03em}
 .tone0 img,.tone3 img,.tone4 img{width:93%;height:88%}
 .tone2 img{filter:brightness(1.09) contrast(1.08);height:76%}
 .tone1 img{height:74%}
+
+.googleBox{min-height:44px;width:100%;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:6px;margin:6px auto 10px;overflow:hidden}
+.authNote,.linked p,#auth small{font-weight:420;font-size:13px;line-height:1.45;color:#6b5459;display:block}
+.authNote a,footer a,.privacy a:not(.brand){color:#9e1932;text-decoration:underline}
+.divider{display:flex;align-items:center;gap:12px;color:#846a70;font-size:14px;margin:15px 0}
+.divider::after,.divider::before{content:'';flex:1;height:1px;background:var(--border)}
+.linked{margin:18px 0;padding:16px;background:#ffece9;border-radius:15px}
+.linked p:last-child{margin:6px 0 0}
+.linked b{display:flex;gap:6px;align-items:center}
+.linked button{width:100%}
+.privacy{max-width:680px;margin:32px auto 60px;padding:0 20px}
+.privacy h1{font-size:38px;margin:40px 0 24px}
+.privacy h2{font-size:24px;margin:26px 0 8px}
+.privacy p{line-height:1.6;margin:10px 0}

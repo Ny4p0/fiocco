@@ -351,17 +351,102 @@ function sharingFields(g){
  ${state.groups.map(group=>`<label><input type="checkbox" name="groupIds" value="${group.id}" ${g.groupIds?.includes(group.id)?'checked':''}>${h(group.name)}</label>${selectCustom(group.categories,group.id,g.categoryMap?.[group.id],'Categoria in '+group.name)}`).join('')}
  <p>${state.partner?'Il partner vede sempre la tua wishlist. ':''}I gruppi vedono solo i regali che selezioni.</p></fieldset>`
 }
+
+let identityLib
+function googleLibrary(){
+ if(window.google?.accounts?.id)return Promise.resolve(window.google.accounts.id)
+ if(!identityLib)identityLib=new Promise((resolve,reject)=>{
+  const script=document.createElement('script')
+  script.src='https://accounts.google.com/gsi/client?hl=it'
+  script.async=true
+  script.referrerPolicy='strict-origin-when-cross-origin'
+  const fail=()=>{clearTimeout(timer);identityLib=undefined;script.remove();reject(Error('Google non disponibile. Riprova in Safari, Edge o Chrome.'))}
+  const timer=setTimeout(fail,15000)
+  script.onerror=fail
+  script.onload=()=>{clearTimeout(timer);if(window.google?.accounts?.id)resolve(window.google.accounts.id);else fail()}
+  document.head.append(script)
+ })
+ return identityLib
+}
+async function googleButton(box,mode,done){
+ const link=mode==='link'
+ let active=()=>box.isConnected&&modal.open
+ const fail=err=>{
+  if(!active())return
+  box.innerHTML=`<small>${h(err.message||'Accesso non disponibile.')}</small><button type="button" class="outline">Riprova con Google</button>`
+  box.querySelector('button').onclick=()=>googleButton(box,mode,done)
+ }
+ const session=async()=>link?(await client.auth.getSession()).data.session:null
+ box.innerHTML='<small>Caricamento di Google…</small>'
+ try{
+  const current=await session()
+  if(link&&!current)throw Error('Accedi nuovamente per collegare Google.')
+  const [gis,start]=await Promise.all([googleLibrary(),requestFunction('fiocco-google',{action:'start',mode},current)])
+  if(!active())return
+  let busy=false
+  const callback=async response=>{
+   if(!active()||busy||!response.credential)return
+   busy=true
+   try{
+    const authForm=$('#auth')
+    if(authForm?.querySelector('button')?.disabled)return
+    if(authForm)authForm.querySelector('button').disabled=true
+    box.innerHTML='<small>Verifica con Google…</small>'
+    const result=await requestFunction('fiocco-google',{action:'finish',mode,credential:response.credential},await session())
+    if(!active())return
+    if(link){
+      if(!result.linked)throw Error('Collegamento non riuscito.')
+      close();notify('Google collegato alla tua wishlist')
+      return
+    }
+    const {error:e}=await client.auth.setSession({access_token:result.access_token,refresh_token:result.refresh_token})
+    if(e)throw Error('Accesso non riuscito. Riprova.')
+    state=await api('state')
+    const email=authForm?.querySelector('[name=welcome]')?.value?.trim()
+    if(result.created&&email&&authForm.querySelector('[name=welcome]').validity.valid){
+      requestFunction('fiocco-welcome',{action:'request',email,optIn:true},result).catch(()=>notify('Profilo creato. Email di benvenuto non disponibile.'))
+    }
+    close();render()
+    if(done)done()
+    else notify(result.created?'Account creato con Google':'Accesso effettuato')
+   }catch(e){if(active()&&$('#auth button'))$('#auth button').disabled=false;fail(e)}
+  }
+  gis.initialize({client_id:start.clientId,nonce:start.nonce,callback,ux_mode:'popup',auto_select:false,button_auto_select:false,use_fedcm_for_button:true})
+  box.replaceChildren()
+  gis.renderButton(box,{type:'standard',theme:'outline',size:'large',text:'continue_with',locale:'it',shape:'pill',width:Math.min(390,Math.floor(box.getBoundingClientRect().width)-2)})
+ }catch(err){fail(err)}
+}
+async function account(){
+ show('Il tuo account',`<h3>${h(state.user.name)}</h3><div id="linked" class="linked"><small>Verifica dei metodi di accesso…</small></div><button class="outline" data-act="pairing">${icon('couple')}In coppia</button><button data-act="logout">Esci</button>`)
+ const box=$('#linked')
+ try{
+  const {data:{session}}=await client.auth.getSession()
+  const status=await requestFunction('fiocco-google',{action:'status'},session)
+  if(!box.isConnected)return
+  box.innerHTML=status.linked?`<b>${icon('check')} Google collegato</b><p>Puoi accedere con Google${session?.user.app_metadata.fiocco_passkey?' o con la passkey':''}.</p>`:
+   '<p>Accedi anche con Google e conserva la tua wishlist, la coppia e i gruppi.</p><button class="primary" data-act="linkGoogle">Collega Google</button>'
+ }catch{box.innerHTML='<button data-act="account">Riprova a verificare Google</button>'}
+}
+function linkGoogle(){
+ show('Collega Google',`<p>Usa un tuo account Google per accedere anche al profilo di ${h(state.user.name)}. La passkey rimarrà attiva.</p><div class="googleBox" id="linkG"></div><button class="switch" data-act="account">Annulla</button>`)
+ googleButton($('#linkG'),'link')
+}
+
 function auth(register,after){
  pending=after
- show(register?'Crea il tuo account':'Bentornato!',`<p>${after?'Il regalo resta qui mentre accedi. ':''}${register?'Scegli il nome che vedranno il partner e i gruppi. Salva la passkey nel tuo gestore di password per ritrovare la lista anche su altri dispositivi.':'Usa la passkey salvata per Fiocco. Conferma con impronta, volto o PIN del dispositivo.'}</p>
- <form id="auth">${register?'<label>Nome<input name="name" required maxlength="40" autocomplete="given-name"></label>':''}
+ show(register?'Crea il tuo account':'Accedi a Fiocco',`${after?'<p>Il regalo resta qui mentre accedi.</p>':''}
+ <div id="googleAuth" class="googleBox"></div>
+ <small class="authNote">Hai già una wishlist con passkey? Accedi prima con la passkey, poi scegli “Collega Google” nel tuo profilo.</small>
+ <div class="divider">oppure</div>
+ <form id="auth">${register?'<label>Nome per la passkey<input name="name" required maxlength="40" autocomplete="given-name"></label>':''}
  <button class="primary">${register?'Registrati con passkey':'Accedi con passkey'}</button></form>
  <button class="switch" data-act="switch">${register?'Hai già un account? Accedi':'Prima volta qui? Registrati'}</button>
- <small>${register?'Conserva la passkey. Senza di essa non potrai recuperare il profilo.':'Se hai cambiato dispositivo, usa lo stesso gestore di passkey.'}</small>`)
+ <small class="authNote">Con Google usiamo il tuo nome e un identificativo per ritrovare la lista. <a href="./privacy.html" target="_blank" rel="noopener">Privacy</a></small>`)
+ googleButton($('#googleAuth'),'login',after)
  const authForm=$('#auth')
  if(register)requestFunction('fiocco-welcome',{action:'status'}).then(({ready})=>{
     if(!ready||!authForm.isConnected||authForm.querySelector('button').disabled)return
-    authForm.querySelector('button').insertAdjacentHTML('beforebegin','<label>Email di benvenuto (facoltativa)<input type="email" name="welcome" autocomplete="email" maxlength="254" placeholder="La tua email"><small>Compila questo campo se vuoi ricevere un solo messaggio di benvenuto. Per accedere userai la passkey.</small></label>')
+    authForm.querySelector('button').insertAdjacentHTML('beforebegin','<label>Email di benvenuto (facoltativa)<input type="email" name="welcome" autocomplete="email" maxlength="254" placeholder="La tua email"><small>Compila questo campo se vuoi ricevere un solo messaggio di benvenuto. Non serve per accedere.</small></label>')
  }).catch(()=>{})
  authForm.onsubmit=async e=>{
   e.preventDefault();const form=e.target,btn=form.querySelector('button');btn.disabled=true
@@ -486,7 +571,8 @@ document.addEventListener('click',async e=>{
  case 'close':close();break
  case 'register':case 'login':auth(d.act==='register');break
  case 'switch':auth(!$('#auth input[name=name]'),pending);break
- case 'account':show('Il tuo account',`<h3>${h(state.user.name)}</h3><p>Accesso con passkey</p><button class="outline" data-act="pairing">${icon('couple')}In coppia</button><button data-act="logout">Esci</button>`);break
+ case 'account':await account();break
+ case 'linkGoogle':linkGoogle();break
  case 'logout':state=await api('logout',{});pending=null;input.value='';close();go('esplora');notify('Hai effettuato la disconnessione');break
  case 'pairing':go('coppia');break
  case 'newGroup':invitation('group');break
