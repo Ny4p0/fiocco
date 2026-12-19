@@ -29,7 +29,7 @@ function notify(msg){
 }
 const endpoint='https://qdlqvskwuvkjtwkvwyhv.supabase.co',publishable='sb_publishable_B9dWkwefnHfDy4Ddhci58g_NP3Gth8t'
 const client=window.supabase.createClient(endpoint,publishable,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'fiocco-auth-v1'}})
-const defaults={catalog:[{"key":"camera","title":"Instax Mini 13 Rosa","description":"Fotocamera istantanea Fujifilm con specchietto per selfie, autoscatto e modalità macro.","price":89,"category":"Tecnologia","occasion":"Compleanno","url":"https://www.mediaworld.it/it/product/_fotocamera-istantanea-compatta-fujifilm-ins-mini-13-pink-rosa-756221.html","image":"https://assets.mmsrg.com/isr/166325/c1/-/ASSET_MMS_191605465/fee_786_587_png","currency":"EUR"},{"key":"silver","title":"Sony WH-1000XM5","description":"Cuffie wireless over-ear color argento con cancellazione del rumore e custodia rigida.","price":246.35,"category":"Tecnologia","occasion":"Natale","url":"https://www.amazon.it/dp/B09Y2LL45F","image":"https://m.media-amazon.com/images/I/61-rQj6wZnL._AC_SL1500_.jpg","currency":"EUR"},{"key":"gel","title":"Liquid Gel Bloom Pink","description":"Gel rosa autolivellante per unghie, in flacone da 14 ml.","price":21.9,"category":"Beauty","occasion":"Compleanno","url":"https://cactusforyou.com/products/liquid-gel-bloom-pink-14-ml","image":"https://cactusforyou.com/cdn/shop/files/liquid-gel-bloom-pink-14-ml-cactus-for-you-4463814.jpg?v=1790047933","currency":"EUR"},{"key":"cassa","title":"Marshall Middleton II","description":"Diffusore Bluetooth portatile Marshall nella versione color crema.","price":265.99,"category":"Tecnologia","occasion":"Anniversario","url":"https://www.mediaworld.it/it/product/_marshall-middleton-ii-521265.html","image":"https://assets.mmsrg.com/isr/166325/c1/-/ASSET_MMS_160700360/fee_786_587_png","currency":"EUR"},{"key":"lego","title":"LEGO Bouquet di fiori rosa","description":"Un bouquet da costruire della serie LEGO Botanicals, set 10342.","price":56.99,"category":"Hobby","occasion":"Anniversario","url":"https://www.mediaworld.it/it/product/_lego-bouquet-di-fiori-rosa-416964.html","image":"https://assets.mmsrg.com/isr/166325/c1/-/ASSET_MMS_167977015/fee_786_587_png","currency":"EUR"},{"key":"bag","title":"Borsa a mano Berry","description":"Borsa morbida Carpisa con doppi manici, zip e tracolla regolabile.","price":39.95,"category":"Moda","occasion":"Natale","url":"https://www.carpisa.it/it-it/products/borsa-a-mano-donna-berry?variant=54914971566407","image":"https://www.carpisa.it/cdn/shop/files/BSD5850154652301_01_basechild.jpg?v=1788947697","currency":"EUR"},{"key":"ikea","title":"BLÅHAJ • Squalo di peluche","description":"Squalo azzurro di peluche IKEA lungo 100 cm.","price":25,"category":"Casa","occasion":"Compleanno","url":"https://www.ikea.com/it/it/p/blahaj-peluche-squalo-30373588/","image":"https://www.ikea.com/it/it/images/products/blahaj-peluche-squalo__0710175_pe727378_s5.jpg","currency":"EUR"},{"key":"stanley","title":"Stanley Quencher ProTour","description":"Bicchiere termico da 1,18 l con manico e cannuccia pieghevole.","price":45,"category":"Casa","occasion":"Natale","url":"https://eu.stanley1913.com/it/products/quencher-protour-flip-straw-tumbler-1-18-l?variant=53785956417921","image":"https://eu.stanley1913.com/cdn/shop/files/Web_PNG_Square-TheQuencherProTourFlipStrawTumbler40OZ-RoseQuartz2.0Fade-Front_caa5e836-80d3-408e-93e4-ff3164ddd31b.png?v=1770908924","currency":"EUR"}],cats:['Tecnologia','Beauty','Moda','Casa','Hobby','Gioielli','Altro'],lists:['Natale','Compleanno','Anniversario','Altro'],mine:[],user:null,partner:null,groups:[]}
+const defaults={catalog:[{"key":"camera","title":"Instax Mini 13 Rosa","description":"Fotocamera istantanea Fujifilm con specchietto per selfie, autoscatto e modalità macro.","price":89,"category":"Tecnologia","occasion":"Compleanno","url":"https://www.mediaworld.it/it/product/_fotocamera-istantanea-compatta-fujifilm-ins-mini-13-pink-rosa-756221.html","image":"https://assets.mmsrg.com/isr/166325/c1/-/ASSET_MMS_191605465/fee_786_587_png","currency":"EUR"},{"key":"silver","title":"Sony WH-1000XM5","description":"Cuffie wireless over-ear color argento con cancellazione del rumore e custodia rigida.","price":246.35,"category":"Tecnologia","occasion":"Natale","url":"https://www.amazon.it/dp/B09Y2LL45F","image":"https://m.media-amazon.com/images/I/61-rQj6wZnL._AC_SL1500_.jpg","currency":"EUR"},{"key":"gel","title":"Liquid Gel Bloom Pink","description":"Gel rosa autolivellante per unghie, in flacone da 14 ml.","price":21.9,"category":"Beauty","occasion":"Compleanno","url":"https://cactusforyou.com/products/liquid-gel-bloom-pink-14-ml","image":"https://cactusforyou.com/cdn/shop/files/liquid-gel-bloom-pink-14-ml-cactus-for-you-4463814.jpg?v=1790047933","currency":"EUR"},{"key":"cassa","title":"Marshall Middleton II","description":"Diffusore Bluetooth portatile Marshall nella versione color crema.","price":265.99,"category":"Tecnologia","occasion":"Anniversario","url":"https://www.mediaworld.it/it/product/_marshall-middleton-ii-521265.html","image":"https://assets.mmsrg.com/isr/166325/c1/-/ASSET_MMS_160700360/fee_786_587_png","currency":"EUR"},{"key":"lego","title":"LEGO Bouquet di fiori rosa","description":"Un bouquet da costruire della serie LEGO Botanicals, set 10342.","price":56.99,"category":"Hobby","occasion":"Anniversario","url":"https://www.mediaworld.it/it/product/_lego-bouquet-di-fiori-rosa-416964.html","image":"https://assets.mmsrg.com/isr/166325/c1/-/ASSET_MMS_167977015/fee_786_587_png","currency":"EUR"},{"key":"bag","title":"Borsa a mano Berry","description":"Borsa morbida Carpisa con doppi manici, zip e tracolla regolabile.","price":39.95,"category":"Moda","occasion":"Natale","url":"https://www.carpisa.it/it-it/products/borsa-a-mano-donna-berry?variant=54914971566407","image":"https://www.carpisa.it/cdn/shop/files/BSD5850154652301_01_basechild.jpg?v=1788947697","currency":"EUR"},{"key":"ikea","title":"BLÅHAJ • Squalo di peluche","description":"Squalo azzurro di peluche IKEA lungo 100 cm.","price":25,"category":"Casa","occasion":"Compleanno","url":"https://www.ikea.com/it/it/p/blahaj-peluche-squalo-30373588/","image":"https://www.ikea.com/it/it/images/products/blahaj-peluche-squalo__0710175_pe727378_s5.jpg","currency":"EUR"},{"key":"stanley","title":"Stanley Quencher ProTour","description":"Bicchiere termico da 1,18 l con manico e cannuccia pieghevole.","price":45,"category":"Casa","occasion":"Natale","url":"https://eu.stanley1913.com/it/products/quencher-protour-flip-straw-tumbler-1-18-l?variant=53785956417921","image":"https://eu.stanley1913.com/cdn/shop/files/Web_PNG_Square-TheQuencherProTourFlipStrawTumbler40OZ-RoseQuartz2.0Fade-Front_caa5e836-80d3-408e-93e4-ff3164ddd31b.png?v=1770908924","currency":"EUR"}],cats:['Tecnologia','Beauty','Moda','Casa','Hobby','Gioielli','Alimentari','Animali','Altro'],lists:['Natale','Compleanno','Anniversario','Altro'],mine:[],user:null,partner:null,groups:[]}
 async function requestFunction(name,data,session){
  const r=await fetch(endpoint+'/functions/v1/'+name,{method:'POST',headers:{apikey:publishable,'Content-Type':'application/json',...(session?{Authorization:'Bearer '+session.access_token}:{})},body:JSON.stringify(data),signal:AbortSignal.timeout(25000)})
  const v=await r.json()
@@ -547,12 +547,40 @@ function mediaRoute(){
  else auth(false,open)
 }
 
+async function readProductPage(form,html){
+ const field=key=>form.elements.namedItem(key)
+ const feedback=form.querySelector('#pasteFeedback')
+ try{
+   if(html.length>8000000)throw Error()
+   const {parse}=await import('./product.js')
+   const product=parse(html,field('url').value)
+   if(!product.image&&!product.price&&!product.description)throw Error()
+   if(!form.isConnected)return
+   for(const key of ['title','image','description','price','category']){
+     const el=field(key)
+     if(!product[key]||el.value&&el.value!==el.defaultValue&&!(key==='category'&&el.value==='Altro'))continue
+     if(key==='price'){
+       const currency=field('currency')
+       if(!Array.from(currency.options).some(o=>o.value===product.currency))currency.add(new Option(product.currency,product.currency))
+       currency.value=product.currency
+     }
+     el.value=product[key]
+   }
+   field('image').dispatchEvent(new Event('change'))
+   feedback.textContent='Dati letti sul dispositivo. Verifica che corrispondano al prodotto.'
+ }catch{feedback.textContent='Nessuna scheda leggibile. Prova a copiare il titolo e il prezzo dal negozio.'}
+}
+
 function pasteProduct(event,form){
  const clipboard=event.clipboardData
  if(!clipboard)return
  event.preventDefault()
  const text=clipboard.getData('text/plain').slice(0,8000)
  const html=clipboard.getData('text/html')
+ if(html.length<=8000000&&/<script[^>]*application\/ld\+json/i.test(html)){
+   readProductPage(form,html)
+   return
+ }
  const template=document.createElement('template')
  if(html.length<(mediaId(form.elements.namedItem("url").value)?3500000:350000))template.innerHTML=html
  const fragment=template.content
@@ -568,6 +596,10 @@ function pasteProduct(event,form){
      form.querySelector('#pasteFeedback').textContent='Scheda MediaWorld importata. Controlla prima di salvare.'
      return
    }
+ }
+ if(html.length<=8000000&&/<h1\b/i.test(html)&&/<img\b/i.test(html)&&/product|gallery|itemprop/i.test(html)){
+   readProductPage(form,html)
+   return
  }
  const getText=selector=>fragment.querySelector(selector)?.textContent.trim().replace(/\s+/g,' ')||''
  const amount=/(?:€|£|\$|\bEUR\b|\bUSD\b|\bGBP\b)\s*\d[\d.,]*|\d[\d.,]*\s*(?:€|£|\$|\bEUR\b|\bUSD\b|\bGBP\b)/i
@@ -644,7 +676,7 @@ function edit(g={},notice=''){
  show(g.id?'Modifica regalo':'Aggiungi regalo',`${notice?`<p class="notice">${h(notice)}</p>`:''}
  <form id="editor">
  ${canPaste&&mediaId(g.url)?'<a href="#mediaworld" class="outline" target="_blank" rel="noopener">Importa con il preferito MediaWorld</a>':''}
- ${canPaste?'<label>Dettagli copiati dal negozio<input type="text" id="pasteProduct" autocomplete="off" placeholder="Incolla qui nome e prezzo…"><small id="pasteFeedback" role="status">Seleziona anche la foto per includerla, quando disponibile.</small></label>':''}
+ ${canPaste?'<label>Dettagli copiati dal negozio<input type="text" id="pasteProduct" autocomplete="off" placeholder="Incolla qui nome e prezzo…"><small id="pasteFeedback" role="status">Seleziona anche la foto per includerla, quando disponibile.</small></label><details><summary>Leggi una pagina salvata</summary><p>Salva la pagina del prodotto in formato HTML dal browser. Fiocco legge il file sul dispositivo. Controlla i dati prima di salvarli.</p><input id="savedProduct" type="file" accept=".htm,.html,text/html" aria-label="Pagina prodotto HTML"></details>':''}
  <div class="summary">${images.length>1?'<button type="button" class="photoChoice" id="nextPhoto" aria-label="Cambia foto del regalo">':''}<div id="preview">${photo(g)}</div>${images.length>1?'<span aria-live="polite">Cambia · 1/'+images.length+'</span></button>':''}<label>Nome del regalo<input required maxlength="170" name="title" value="${h(g.title)}" placeholder="Il tuo desiderio"></label></div>
  <div class="fields"><label>Occasione<select name="occasion">${options(state.lists,g.occasion||(occasion==='Tutti'?'Natale':occasion))}</select></label>
  <label>Categoria<select name="category">${options(state.cats,g.category||'Altro')}</select></label></div>
@@ -658,6 +690,14 @@ function edit(g={},notice=''){
  </form>`,true)
  const form=$('#editor')
  form.url.addEventListener('change',()=>{if(form.url.value.startsWith('http:'))form.url.value=form.url.value.replace(/^http:/,'https:')})
+ form.querySelector('#savedProduct')?.addEventListener('change',async event=>{
+   const file=event.target.files[0]
+   if(!file)return
+   try{
+     if(file.size>8000000)throw Error()
+     await readProductPage(form,await file.text())
+   }catch{form.querySelector('#pasteFeedback').textContent='Scegli una pagina HTML leggibile fino a 8 MB.'}
+ })
  photoChoice(form,images)
  form.querySelector('#pasteProduct')?.addEventListener('paste',event=>pasteProduct(event,form))
  form.onsubmit=e=>{
