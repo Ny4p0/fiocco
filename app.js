@@ -358,11 +358,17 @@ function auth(register,after){
  <button class="primary">${register?'Registrati con passkey':'Accedi con passkey'}</button></form>
  <button class="switch" data-act="switch">${register?'Hai già un account? Accedi':'Prima volta qui? Registrati'}</button>
  <small>${register?'Conserva la passkey. Senza di essa non potrai recuperare il profilo.':'Se hai cambiato dispositivo, usa lo stesso gestore di passkey.'}</small>`)
- $('#auth').onsubmit=async e=>{
+ const authForm=$('#auth')
+ if(register)requestFunction('fiocco-welcome',{action:'status'}).then(({ready})=>{
+    if(!ready||!authForm.isConnected||authForm.querySelector('button').disabled)return
+    authForm.querySelector('button').insertAdjacentHTML('beforebegin','<label>Email di benvenuto (facoltativa)<input type="email" name="welcome" autocomplete="email" maxlength="254" placeholder="La tua email"><small>Compila questo campo se vuoi ricevere un solo messaggio di benvenuto. Per accedere userai la passkey.</small></label>')
+ }).catch(()=>{})
+ authForm.onsubmit=async e=>{
   e.preventDefault();const form=e.target,btn=form.querySelector('button');btn.disabled=true
   try{
    if(!window.PublicKeyCredential||!window.isSecureContext)throw Error('Apri il sito in un browser aggiornato, come Chrome, Edge o Safari.')
    const name=String(new FormData(form).get('name')||'').trim()
+   const welcome=register?String(new FormData(form).get('welcome')||'').trim():''
    if(register&&!name)throw Error('Inserisci il tuo nome.')
    const action=register?'register':'login'
    const {challengeId,options}=await requestFunction('fiocco-passkey',{action:action+'-options',name})
@@ -375,6 +381,8 @@ function auth(register,after){
    state=await api('state')
    close();render();if(after)after()
    else notify(register?'Account creato':'Accesso effettuato')
+   if(welcome)requestFunction('fiocco-welcome',{action:'request',email:welcome,optIn:true},tokens)
+    .catch(()=>notify('Profilo creato. Email di benvenuto non disponibile.'))
   }catch(err){
    if(err.name==='NotAllowedError'||err.name==='AbortError'||err.name==='WebAuthnError')error(Error('Accesso annullato o passkey non disponibile. Riprova dal browser del dispositivo.'))
    else error(err)
