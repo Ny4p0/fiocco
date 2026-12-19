@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 288">
+<defs>
+<path id="love" d="M0 94C-18 83-105 27-102-35C-99-93-29-102 0-51C34-107 105-86 104-31C103 23 25 81 0 94Z"/>
+<path id="shine" d="M0-19Q3-2 15 0Q2 3 0 19Q-3 3-15 0Q-2-2 0-19" fill="#ffbf43"/>
+</defs>
+<ellipse cx="227" cy="254" rx="154" ry="12" fill="#ffcac4"/>
+<g stroke="#551f30" stroke-width="5" stroke-linecap="round" fill="none">
+<path d="M155 175Q161 219 128 247M186 171Q170 218 197 246M281 174Q300 207 264 248M316 169Q305 214 341 243"/>
+<path stroke-width="12" d="M130 247l-14 1M196 247l12 1M265 248h-13M341 244l13-1"/>
+<path d="M103 131Q56 174 38 114M373 127Q410 161 427 103"/>
+<g transform="translate(158 128) rotate(-13)">
+<use href="#love" stroke="white" stroke-width="8" fill="#f54257"/>
+<path d="M-25-18v9M24-18v9M-9-5Q0 11 11-5"/>
+<path stroke="#ff9893" stroke-width="10" d="M-44-2h10M34-2h10"/>
+<path stroke="#ff9098" stroke-width="8" d="M-81-36q2-16 18-21"/>
+</g>
+<g transform="translate(303 145) rotate(14) scale(.89)">
+<use href="#love" fill="#ff98ad" stroke="white" stroke-width="9"/>
+<path d="M-39-10q6-14 14 0M15-10q7-14 14 0M-16-3q10 16 21 0"/>
+<path stroke="#f06678" stroke-width="10" d="M-53 2h10M34 2h10"/>
+</g>
+<path d="M179 155q20 25 46 12M283 155q-21 26-55 12"/>
+<path fill="#fffdf8" d="M229 179c-25-1-18-24-6-16 10-19 27 4 6 16Z"/>
+</g>
+<use href="#shine" x="48" y="58"/><use href="#shine" x="403" y="197"/><use href="#shine" x="242" y="69"/>
+<use href="#love" transform="translate(285 34) scale(.17) rotate(16)" fill="#f54257"/>
+<path d="M385 69l10-17m-3 25 20-7M63 214l-17 10m12-21-19-1" fill="none" stroke="#f55c61" stroke-width="5" stroke-linecap="round"/>
+</svg>

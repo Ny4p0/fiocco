@@ -4,6 +4,7 @@ const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const paths={
  tag:'<path d="M3 3h9l9 9-9 9-9-9Z"/><circle cx="8" cy="8" r="1"/>',
  people:'<circle cx="12" cy="8" r="3.3"/><path d="M6.5 20v-1a5.5 5.5 0 0 1 11 0v1M5.5 5.5a3 3 0 0 0 0 6M2 19v-1q0-3 3-4m13.5-8.5a3 3 0 0 1 0 6M22 19v-1q0-3-3-4"/>',
+ house:'<path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/>',
  compass:'<circle cx="12" cy="12" r="9.5"/><path d="m16.5 7.5-2.8 6.2-6.2 2.8 2.8-6.2Z"/>',
  heart:'<path d="M20 5.7a5.4 5.4 0 0 0-7.6 0l-.4.5-.5-.5A5.4 5.4 0 0 0 3.8 13l8.2 7.8 8.2-7.8a5.4 5.4 0 0 0-.2-7.3Z"/>',
  couple:'<circle cx="9" cy="7" r="3.6"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 4a3.5 3.5 0 0 1 0 7m2 3q4 1 4 6"/>',
@@ -20,7 +21,7 @@ const paths={
  user:'<circle cx="12" cy="7.5" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/>'
 }
 const icon=(name,size=20)=>`<svg class="icon ${name}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`
-const pages={esplora:['compass','Esplora'],wishlist:['heart','La mia wishlist'],coppia:['couple','In coppia'],gruppi:['people','Gruppi']}
+const pages={home:["house","Home"],esplora:['compass','Esplora'],wishlist:['heart','La mia wishlist'],coppia:['couple','In coppia'],gruppi:['people','Gruppi']}
 const occ={Tutti:'grid',Natale:'tree',Compleanno:'cake',Anniversario:'heart',Altro:'gift'}
 let state,tab,occasion='Tutti',query='',category='',sort='',limit='',visible=[],pending=null,timer,job=0
 function notify(msg){
@@ -88,7 +89,7 @@ function route(){
  if(mode==='categorie')byCategory=true
  const selectedOccasion=state.lists.find(n=>n.toLowerCase()===mode)
  if(selectedOccasion){byOccasion=true;occasion=selectedOccasion}
- tab=Object.hasOwn(pages,page)?page:'esplora';groupId=Number(id)||0;memberId=0
+ tab=Object.hasOwn(pages,page)?page:'home';groupId=Number(id)||0;memberId=0
  render();window.scrollTo(0,0);mediaRoute()
 }
 window.onhashchange=route
@@ -164,12 +165,33 @@ function wireAssignment(g){
  }
 }
 
+const importForm=$('#import')
+function drawHome(){
+ const me=state.user,p=state.partner,groups=state.groups||[]
+ const count=n=>n===1?'1 desiderio':n+' desideri'
+ content.innerHTML=`<section class="together">
+ <div><strong>${icon('heart',17)} ${me?'Ciao, '+h(me.name):'Wishlist condivise'}</strong>
+ <h1>${p?'In coppia con <em>'+h(p.name)+'</em>':me?'Chi vuoi <em>invitare?</em>':'I desideri <em>tra noi.</em>'}</h1>
+ <p>${p?(p.gifts.length?count(p.gifts.length)+' nella sua wishlist.':'La sua wishlist è ancora vuota.'):me?'Collega il tuo partner con un codice o crea un gruppo con gli amici.':'Crea la tua wishlist e condividila con il partner o con gli amici più stretti.'}</p>
+ ${me?`<a class="primary" href="#coppia">${p?'Apri la sua wishlist':'Invita il partner'} ${icon('arrow',18)}</a>`:'<button class="primary" data-act="register">Crea la tua wishlist '+icon('arrow',18)+'</button>'}
+ </div><img src="./insieme.svg" alt=""></section>
+ <div class="spaces">
+ <section class="space"><a href="#wishlist"><i>${icon('heart',24)}</i><h2>La mia wishlist</h2>${icon('arrow')}</a>
+ <p>${me&&state.mine.length?count(state.mine.length)+' · Aggiungine un altro con un link.':'Hai visto qualcosa che ti piace? Salvalo qui.'}</p><div id="quick"></div></section>
+ <section class="space"><a href="#gruppi"><i>${icon('people',24)}</i><h2>I miei gruppi</h2>${icon('arrow')}</a>
+ ${groups.length?groups.slice(0,3).map(g=>`<a class="friends" href="#gruppi/${g.id}">${avatars(g)}<b>${h(g.name)}</b><small>${membersLabel(g)}</small></a>`).join(''):'<p>Una lista per gli amici, una per la famiglia. Scegli tu cosa condividere.</p>'}
+ ${me?'<div class="actions"><button data-act="newGroup">'+icon('plus',17)+'Crea gruppo</button><button data-act="joinGroup">Ho un codice</button></div>':'<a class="startGroup" href="#gruppi">Scopri i gruppi '+icon('arrow',16)+'</a>'}</section></div>
+ <a class="inspiration" href="#esplora">${icon('compass')} Esplora le idee regalo ${icon('arrow',16)}</a>`
+ $('#quick').append(importForm)
+}
 function render(){
- $('nav').innerHTML=Object.entries(pages).map(([k,[i,t]])=>`<a href="#${k}" ${tab===k?'aria-current="page"':''}>${icon(i)}${t}</a>`).join('')
+ $('nav').innerHTML=Object.entries(pages).filter(([k])=>k!=="esplora").map(([k,[i,t]])=>`<a href="#${k}" ${tab===k?'aria-current="page"':''}>${icon(i)}${t}</a>`).join('')
  $('#account').innerHTML=state.user?`<button class="profile" data-act="account"><b>${h(state.user.name[0].toUpperCase())}</b><span>${h(state.user.name)}</span>${icon('down',16)}</button>`:'<button data-act="login">Accedi</button><button class="primary" data-act="register">Registrati</button>'
  const pair=tab==='coppia',explore=tab==='esplora'
- $('.hero').hidden=pair||tab==='gruppi'
+ $('.hero').hidden=pair||tab==='gruppi'||tab==='home'
+ if(tab!=='home')$('.copy').append(importForm)
  $('#footnote').textContent=explore?'Prezzi indicativi. Verifica le offerte sul sito del negozio.':'Wishlist di coppia e di gruppo'
+ if(tab==='home'){drawHome();return}
  if(!explore&&!state.user){
    content.innerHTML=`<div class="empty">${icon(pages[tab][0],40)}<h2>${tab==='gruppi'?'I miei gruppi':pair?'Condividete i vostri desideri':'La mia wishlist'}</h2><p>${tab==='gruppi'?'Accedi per creare un gruppo o entrare con un codice.':pair?'Crea il tuo account e invita il partner con un codice.':'Accedi per ritrovare i regali che desideri.'}</p><button class="primary" data-act="register">Registrati</button><button data-act="login">Accedi</button></div>`;return
  }
@@ -793,7 +815,7 @@ document.addEventListener('click',async e=>{
  case 'switch':auth(!$('#auth input[name=name]'),pending);break
  case 'account':await account();break
  case 'linkGoogle':linkGoogle();break
- case 'logout':state=await api('logout',{});pending=null;input.value='';close();go('esplora');notify('Hai effettuato la disconnessione');break
+ case 'logout':state=await api('logout',{});pending=null;input.value='';close();go('home');notify('Hai effettuato la disconnessione');break
  case 'pairing':go('coppia');break
  case 'newGroup':invitation('group');break
  case 'newCouple':invitation('couple');break

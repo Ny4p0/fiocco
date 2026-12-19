@@ -376,3 +376,55 @@ h3{font-size:22px;letter-spacing:-.03em}
 .photoChoice:hover span{text-decoration:underline}
 #pasteFeedback{font-weight:450;font-size:13px;line-height:1.4;color:#69545a}
 .notice:has(+ #editor){margin-bottom:13px;font-size:14px;line-height:1.4}
+
+.together,.space{border-radius:28px;padding:32px}
+.together{display:flex;align-items:center;justify-content:space-between;margin:30px 0 22px;background:radial-gradient(ellipse at 75% 20%,#fff5ea,transparent 58%),#ffe3e1;padding:26px 5%;overflow:hidden}
+.together div{min-width:0;padding:16px 0}
+.together img{width:42%;max-width:460px}
+.together strong,.space>a,.inspiration,.together .primary,.actions{display:flex;align-items:center;gap:10px}
+.together strong{color:#ab2542;overflow-wrap:anywhere}
+.together h1{max-width:17ch;margin:14px 0 10px;text-wrap:balance}
+.together em{color:#cc2544;font-style:normal}
+.together p,.space p{color:#66484d;line-height:1.55;max-width:47ch}
+.together .primary{width:fit-content;margin-top:22px;border-radius:99px;min-height:48px;font-weight:700;background:#d32844;box-shadow:0 5px 0 #ad1731}
+.spaces{display:grid;grid-template-columns:1.2fr 1fr;gap:22px}
+.space{min-width:0;background:#fff2da}
+.space+.space{background:#eee9ff}
+.space i{display:grid;place-items:center;width:44px;height:44px;background:white;border-radius:16px;color:#cd3249}
+.space+.space i{color:#674ba5}
+.space h2{font-size:clamp(23px,2.2vw,32px)}
+.space .arrow{margin-left:auto}
+.space p{margin:14px 0 18px}
+.space .startGroup,.actions button{font-weight:700;color:#543a87;width:fit-content}
+.actions{flex-wrap:wrap;margin-top:12px}
+.actions button{padding:0 10px;font-size:14px}
+.actions button:first-child{background:white}
+.friends{padding:12px 0;border-bottom:1px solid #55367b20;overflow-wrap:anywhere}
+.friends small{margin-left:auto;white-space:nowrap}
+.inspiration{margin:26px auto;width:fit-content;color:#77535c;font-weight:650;min-height:44px}
+@media(prefers-reduced-motion:no-preference){
+ .together img{animation:hug 4s ease-in-out infinite}
+ @keyframes hug{50%{transform:translateY(-5px) rotate(1.5deg)}}
+ .space .arrow,.together .primary{transition:transform .2s}
+ .space a:hover .arrow{transform:translate(3px,-3px)}
+ .together .primary:hover{transform:translateY(-3px)}
+ .together .primary:active{transform:translateY(4px);box-shadow:none}
+}
+@media(max-width:950px){.spaces{grid-template-columns:1fr}.space{padding:22px}}
+@media(max-width:640px){
+ .together{position:relative;padding:22px 18px 26px;margin:16px 0 14px}
+ .together div{padding:0;width:100%}
+ .together img{position:absolute;right:-1%;width:43%;top:12%;pointer-events:none}
+ .together h1{font-size:clamp(27px,7vw,37px);width:59%;margin:12px 0}
+ .together strong{font-size:14px;width:62%}
+ .together p,.space p{font-size:14px}
+ .together p{width:59%}
+ .together .primary{margin-top:16px;font-size:14px;min-height:43px}
+ .space,.together{border-radius:22px}
+ .spaces{gap:14px}
+ .space{padding:18px 14px}
+ .space p{margin:10px 0 12px}
+ .space i{width:38px;height:38px}
+ .actions{gap:2px}
+ .actions button{font-size:13px;padding:0 8px}
+}
