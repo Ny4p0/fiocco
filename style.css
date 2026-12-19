@@ -372,3 +372,7 @@ h3{font-size:22px;letter-spacing:-.03em}
 .privacy h1{font-size:38px;margin:40px 0 24px}
 .privacy h2{font-size:24px;margin:26px 0 8px}
 .privacy p{line-height:1.6;margin:10px 0}
+.photoChoice{display:grid;place-items:center;gap:4px;padding:0;border-radius:14px;color:#b11d37;font-size:12px;line-height:1.45}
+.photoChoice:hover span{text-decoration:underline}
+#pasteFeedback{font-weight:450;font-size:13px;line-height:1.4;color:#69545a}
+.notice:has(+ #editor){margin-bottom:13px;font-size:14px;line-height:1.4}

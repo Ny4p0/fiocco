@@ -33,6 +33,7 @@ const defaults={catalog:[{"key":"camera","title":"Instax Mini 13 Rosa","descript
 async function requestFunction(name,data,session){
  const r=await fetch(endpoint+'/functions/v1/'+name,{method:'POST',headers:{apikey:publishable,'Content-Type':'application/json',...(session?{Authorization:'Bearer '+session.access_token}:{})},body:JSON.stringify(data),signal:AbortSignal.timeout(25000)})
  const v=await r.json()
+ if(name==='import-product'&&r.status===422&&v.suggestion)return v.suggestion
  if(!r.ok||v.error)throw Error(typeof v.error==='string'?v.error:'Servizio non disponibile. Riprova.')
  return v
 }
@@ -51,7 +52,11 @@ async function api(action,data={}){
    const match=defaults.catalog.find(item=>item.url===data.url)
    try{
     const live=await requestFunction('import-product',data,session)
-    return match?{...match,price:live.price??match.price}:live
+    if(!match)return live
+    if(live.partial)return {...match,cached:true}
+    return {...match,...live,title:live.title||match.title,image:live.image||match.image,
+      price:live.price??match.price,description:live.description||match.description,
+      category:live.category==='Altro'?match.category:live.category}
    }catch(e){if(match)return {...match,cached:true};throw e}
  }
  const {data:result,error}=await client.rpc('fiocco',{action,payload:data})
@@ -183,7 +188,7 @@ function list(){return tab==='esplora'?state.catalog:tab==='wishlist'?state.mine
 function merchant(g){
  if(!g.url)return g.category
  const site=new URL(g.url).hostname.replace(/^(www\.|eu\.)/,'')
- return ({'amazon.it':'Amazon','mediaworld.it':'MediaWorld','cactusforyou.com':'Cactus For You','carpisa.it':'Carpisa','stanley1913.com':'Stanley','ikea.com':'IKEA'})[site]||site
+ return ({'amazon.it':'Amazon','mediaworld.it':'MediaWorld','cactusforyou.com':'Cactus For You','carpisa.it':'Carpisa','stanley1913.com':'Stanley','ikea.com':'IKEA','lush.com':'Lush','moleskine.com':'Moleskine','bialetti.com':'Bialetti'})[site]||site
 }
 function price(g){
  if(g.price==null||g.price==='')return ''
@@ -475,12 +480,95 @@ function auth(register,after){
  }
 }
 function options(values,value){return values.map(v=>`<option ${v===value?'selected':''}>${h(v)}</option>`).join('')}
+// Read a selection only when the user explicitly pastes into this field.
+// The clipboard markup stays in an inert template. Only the editable text
+// and the chosen public image URL can reach a saved gift.
+function pasteProduct(event,form){
+ const clipboard=event.clipboardData
+ if(!clipboard)return
+ event.preventDefault()
+ const text=clipboard.getData('text/plain').slice(0,8000)
+ const html=clipboard.getData('text/html')
+ const template=document.createElement('template')
+ if(html.length<350000)template.innerHTML=html
+ const fragment=template.content
+ const field=name=>form.elements.namedItem(name)
+ const getText=selector=>fragment.querySelector(selector)?.textContent.trim().replace(/\s+/g,' ')||''
+ const amount=/(?:€|£|\$|\bEUR\b|\bUSD\b|\bGBP\b)\s*\d[\d.,]*|\d[\d.,]*\s*(?:€|£|\$|\bEUR\b|\bUSD\b|\bGBP\b)/i
+ const lines=text.split(/\r?\n/).map(s=>s.trim()).filter(s=>s&&!/https?:\/\//i.test(s))
+ const found=(getText('[itemprop="price"], .price, .amount')||text).match(amount)?.[0]
+ const name=getText('h1, [itemprop="name"], .product-title, .product_title')||lines[0]?.replace(amount,'').replace(/[\s|·–-]+$/,'').trim()
+ const desc=getText('[itemprop="description"], .product-description, .product__description')
+ let changed=false
+ if(name&&name.length<=170 && (!field('title').value||field('title').value===field('title').defaultValue)){
+   field('title').value=name
+   changed=true
+ }
+ if(found&&!field('price').value){
+   const value=Number(found.replace(/[^\d.,]/g,'').replace(/[.,](?=\d{3}(?:[.,]|$))/g,'').replace(',','.'))
+   if(value>0&&value<=9999999){
+     field('price').value=String(Math.round(value*100)/100)
+     field('currency').value=/£|GBP/i.test(found)?'GBP':/\$|USD/i.test(found)?'USD':'EUR'
+     changed=true
+   }
+ }
+ if(desc&&!field('description').value){field('description').value=desc.slice(0,600);changed=true}
+ if(!field('image').value){
+   for(const img of Array.from(fragment.querySelectorAll('img')).slice(0,10)){
+     const src=img.getAttribute('data-src')||img.getAttribute('src')
+     if(!src||/logo|favicon|placeholder|avatar|pixel|spacer/i.test(src))continue
+     try{
+       const u=new URL(src,field('url').value)
+       if(u.protocol!=='https:'||u.port||u.username||u.password||u.href.length>3000||
+          !/^[\w.-]+\.[a-z]{2,}$/i.test(u.hostname)||/\.(?:local|localhost|internal|home|lan|arpa)$/i.test(u.hostname))continue
+       field('image').value=u.href
+       field('image').dispatchEvent(new Event('change'))
+       changed=true
+       break
+     }catch{}
+   }
+ }
+ const feedback=form.querySelector('#pasteFeedback')
+ feedback.textContent=changed?'Dati inseriti. Controlla la scheda prima di salvarla.':'Copia nome e prezzo dalla pagina del prodotto e riprova.'
+}
+
+function photoChoice(form,images){
+ const preview=form.querySelector('#preview'), button=form.querySelector('#nextPhoto')
+ const field=form.elements.namedItem('image')
+ let index=0
+ const failed=new Set()
+ function choose(i){
+   index=i
+   field.value=images[i]
+   preview.innerHTML=photo({image:field.value})
+   button.querySelector('span').textContent='Cambia · '+(index+1)+'/'+images.length
+ }
+ if(button){
+   button.onclick=()=>choose((index+1)%images.length)
+   preview.addEventListener('error',event=>{
+     if(event.target.getAttribute('src')!==images[index]||field.value!==images[index])return
+     failed.add(index)
+     const next=images.findIndex((src,i)=>!failed.has(i))
+     if(next>=0)choose(next)
+     else{field.value='';button.replaceWith(preview)}
+   },true)
+ }
+ field.onchange=()=>{
+   const value=field.value.trim()
+   if(!value||/^https:\/\//i.test(value))preview.innerHTML=photo({image:value})
+ }
+}
+
 function edit(g={},notice=''){
+ const images=Array.isArray(g.images)?g.images.filter(v=>typeof v==='string'&&v.startsWith('https://')).slice(0,6):[]
+ const canPaste=g.partial||(!g.id&&g.url&&!g.image&&!g.cached)
+ if(g.partial)notice=g.title?'Anteprima non disponibile. Controlla il nome ricavato dal link.':'Anteprima non disponibile. Puoi completare la scheda qui.'
  const local=false
  const currencies=[...new Set(['EUR','USD','GBP','CHF',g.currency].filter(Boolean))]
  show(g.id?'Modifica regalo':'Aggiungi regalo',`${notice?`<p class="notice">${h(notice)}</p>`:''}
  <form id="editor">
- <div class="summary"><div id="preview">${photo(g)}</div><label>Nome del regalo<input required maxlength="170" name="title" value="${h(g.title)}" placeholder="Il tuo desiderio"></label></div>
+ ${canPaste?'<label>Dettagli copiati dal negozio<input type="text" id="pasteProduct" autocomplete="off" placeholder="Incolla qui nome e prezzo…"><small id="pasteFeedback" role="status">Seleziona anche la foto per includerla, quando disponibile.</small></label>':''}
+ <div class="summary">${images.length>1?'<button type="button" class="photoChoice" id="nextPhoto" aria-label="Cambia foto del regalo">':''}<div id="preview">${photo(g)}</div>${images.length>1?'<span aria-live="polite">Cambia · 1/'+images.length+'</span></button>':''}<label>Nome del regalo<input required maxlength="170" name="title" value="${h(g.title)}" placeholder="Il tuo desiderio"></label></div>
  <div class="fields"><label>Occasione<select name="occasion">${options(state.lists,g.occasion||(occasion==='Tutti'?'Natale':occasion))}</select></label>
  <label>Categoria<select name="category">${options(state.cats,g.category||'Altro')}</select></label></div>
  ${selectCustom(state.partner?.categories,0,g.categoryMap?.[0],'Categoria di coppia')}
@@ -493,7 +581,8 @@ function edit(g={},notice=''){
  </form>`,true)
  const form=$('#editor')
  form.url.addEventListener('change',()=>{if(form.url.value.startsWith('http:'))form.url.value=form.url.value.replace(/^http:/,'https:')})
- form.image.onchange=()=>{if(/^https:\/\//i.test(form.image.value))$('#preview').innerHTML=photo({image:form.image.value})}
+ photoChoice(form,images)
+ form.querySelector('#pasteProduct')?.addEventListener('paste',event=>pasteProduct(event,form))
  form.onsubmit=e=>{
    e.preventDefault()
    const data=Object.fromEntries(new FormData(form))
@@ -511,9 +600,9 @@ function edit(g={},notice=''){
 }
 async function save(g){
  try{
-   const btn=$('#editor button');if(btn)btn.disabled=true
+   const btn=$('#editor button.primary');if(btn)btn.disabled=true
    state=await api('save',g);input.value='';close();go('wishlist');notify(g.id?'Modifiche salvate':'Aggiunto alla tua wishlist')
- }catch(e){error(e)}finally{const btn=$('#editor button');if(btn)btn.disabled=false}
+ }catch(e){error(e)}finally{const btn=$('#editor button.primary');if(btn)btn.disabled=false}
 }
 function remove(g){
  show('Rimuovere il regalo?',`<p>${h(g.title)} verrà rimosso dalla tua wishlist.</p><button class="primary" id="remove">Rimuovi</button><button data-act="close">Annulla</button>`)
@@ -543,12 +632,26 @@ function filters(){
  $('#filters').order.value=byCategory?'category':sort
  $('#filters').onsubmit=e=>{e.preventDefault();category=e.target.cat.value;limit=e.target.max.value;sort=e.target.order.value;byCategory=sort==='category';if(byCategory)occasion='Tutti';close();render()}
 }
+function productLink(text){
+ let value=text.match(/https?:\/\/[^\s<>"“”]+/i)?.[0]||'https://'+text
+ value=value.replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/[.,;!…»]+$/,'')
+ while(value.endsWith(')')&&value.split(')').length>value.split('(').length)value=value.slice(0,-1)
+ const u=new URL(value)
+ if(!/^https?:$/.test(u.protocol)||!u.hostname.includes('.')||u.username||u.password||u.port)throw Error()
+ u.protocol='https:'
+ // Remove campaign parameters but preserve variant IDs, sizes and colors.
+ const parts=u.search.slice(1).split('&')
+ const keep=parts.filter(s=>!/^(?:utm_[a-z0-9_]+|fbclid|gclid|msclkid|srsltid|igsh|mc_eid|_ga|_gl)=/i.test(s))
+ if(keep.length!==parts.length)u.search=keep.join('&')
+ if(u.href.length>3000)throw Error()
+ return u.href
+}
 async function importGift(){
  if(!state?.user){auth(false,importGift);return}
  const value=input.value.trim()
  if(!value){edit();return}
- let url=value.match(/https?:\/\/[^\s]+/i)?.[0]||'https://'+value
- try{const u=new URL(url);u.protocol='https:';url=u.href;if(!u.hostname.includes('.'))throw Error()}catch{notify('Incolla un link valido');input.focus();return}
+ let url
+ try{url=productLink(value)}catch{notify('Incolla un link valido');input.focus();return}
  const id=++job
  input.blur()
  show('Cerco il regalo…','<p>Sto leggendo i dettagli dal negozio.</p><div class="loading"></div><button class="switch" id="manual">Inserisci i dati a mano</button>')
