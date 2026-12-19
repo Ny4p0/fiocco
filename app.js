@@ -49,7 +49,8 @@ async function api(action,data={}){
    throw Error('Accedi per continuare.')
  }
  if(action==='import'){
-   const match=defaults.catalog.find(item=>item.url===data.url)
+   const sku=mediaId(data.url)
+   const match=defaults.catalog.find(item=>item.url===data.url||(sku&&mediaId(item.url)===sku))
    try{
     const live=await requestFunction('import-product',data,session)
     if(!match)return live
@@ -88,7 +89,7 @@ function route(){
  const selectedOccasion=state.lists.find(n=>n.toLowerCase()===mode)
  if(selectedOccasion){byOccasion=true;occasion=selectedOccasion}
  tab=Object.hasOwn(pages,page)?page:'esplora';groupId=Number(id)||0;memberId=0
- render();window.scrollTo(0,0)
+ render();window.scrollTo(0,0);mediaRoute()
 }
 window.onhashchange=route
 $('#linkIcon').innerHTML=icon('link',25)
@@ -483,6 +484,69 @@ function options(values,value){return values.map(v=>`<option ${v===value?'select
 // Read a selection only when the user explicitly pastes into this field.
 // The clipboard markup stays in an inert template. Only the editable text
 // and the chosen public image URL can reach a saved gift.
+function mediaId(value){
+ try{
+   const u=new URL(value)
+   if(u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&/^(www\.)?mediaworld\.it$/.test(u.hostname))
+     return u.pathname.match(/^\/it\/product\/[^/]*-(\d{5,12})\.html$/i)?.[1]
+ }catch{}
+}
+
+// Runs only in the open store tab or on an inert selection pasted by the user.
+function mediaFields(root,url){
+ const text=sel=>root.querySelector(sel)?.textContent.replace(/\s+/g,' ').trim()||''
+ const meta=key=>root.querySelector('meta[property="'+key+'"]')?.getAttribute('content')||''
+ const title=text('h1')||meta('og:title')
+ const description=text('[data-test="pdp-description-content"] p')||meta('og:description')||text('[data-test="pdp-description-content"]')
+ const image=root.querySelector('img[data-sctrack="pdp-gallery-image"],[data-test="mms-pdp-gallery"] img,img.pdp-gallery-image')?.getAttribute('src')||meta('og:image')
+ const whole=text('[data-test="branded-price-whole-value"]').replace(/\D/g,'')
+ const fraction=text('[data-test="branded-price-decimal-value"]').replace(/\D/g,'')
+ const amount=whole?whole+'.'+fraction:text('[data-test="mms-product-price"]').match(/[\d.]+,\d\d\s*€/)?.[0].replace(/\./g,'').replace(',','.').replace(/[€\s]/g,'')
+ return {url,title:title.slice(0,170),description:description.slice(0,600),price:Number(amount)||null,image:/^https:\/\/assets\.mmsrg\.com\//i.test(image)?image.slice(0,3000):''}
+}
+
+function mediaGift(data){
+ if(!mediaId(data?.url)||typeof data.title!=='string'||!data.title.trim())return
+ const url=new URL(data.url)
+ const title=data.title.trim().slice(0,170)
+ let image=''
+ try{
+   const u=new URL(data.image)
+   if(u.origin==='https://assets.mmsrg.com'&&!u.username&&!u.password&&u.href.length<=3000)image=u.href
+ }catch{}
+ return {url:url.origin+url.pathname,title,image,description:typeof data.description==='string'?data.description.slice(0,600):'',
+   price:Number.isFinite(data.price)&&data.price>0&&data.price<10000000?Math.round(data.price*100)/100:null,currency:'EUR',
+   category:/lego|puzzle|gioco|videogioco/i.test(title)?'Hobby':/caffett|lavatrice|frigo|aspirapolver|forno|cucina/i.test(title)?'Casa':/phon\b|rasoio|asciugacapelli/i.test(title)?'Beauty':'Tecnologia'}
+}
+
+function sendMedia(read,valid){
+ const url=location.origin+location.pathname
+ if(!valid(url))return alert('Apri prima un prodotto su MediaWorld Italia.')
+ const gift=read(document,url)
+ if(!gift.title)return alert('Attendi che il prodotto sia visibile e riprova.')
+ location.assign('https://ny4p0.github.io/fiocco/#mw='+encodeURIComponent(JSON.stringify(gift)))
+}
+
+function mediaHelp(){
+ show('Da MediaWorld a Fiocco','<p>Trascina il pulsante nella barra dei preferiti del computer. Poi apri un prodotto su MediaWorld Italia e scegli il preferito.</p><a id="mediaMark" draggable="true" class="outline">Aggiungi a Fiocco</a><p>Dal telefono puoi anche copiare la scheda del prodotto. Incolla il link in Fiocco, poi incolla la selezione in “Dettagli copiati dal negozio”.</p><p>Il preferito legge solo i dettagli del prodotto. Controllali prima di salvare.</p>')
+ const mark=$('#mediaMark')
+ mark.href='javascript:'+encodeURIComponent('void ('+sendMedia.toString()+')('+mediaFields.toString()+','+mediaId.toString()+')')
+ mark.onclick=e=>{e.preventDefault();notify('Trascina il pulsante nella barra dei preferiti.')}
+}
+
+function mediaRoute(){
+ if(location.hash==='#mediaworld'){mediaHelp();return}
+ if(!location.hash.startsWith('#mw='))return
+ const value=location.hash.slice(4)
+ history.replaceState(null,'',location.pathname+location.search)
+ let gift
+ try{if(value.length<22000)gift=mediaGift(JSON.parse(decodeURIComponent(value)))}catch{}
+ if(!gift){notify('Scheda MediaWorld non valida');return}
+ const open=()=>edit(gift,'Da MediaWorld. Controlla i dettagli prima di salvare.')
+ if(state.user)open()
+ else auth(false,open)
+}
+
 function pasteProduct(event,form){
  const clipboard=event.clipboardData
  if(!clipboard)return
@@ -490,9 +554,21 @@ function pasteProduct(event,form){
  const text=clipboard.getData('text/plain').slice(0,8000)
  const html=clipboard.getData('text/html')
  const template=document.createElement('template')
- if(html.length<350000)template.innerHTML=html
+ if(html.length<(mediaId(form.elements.namedItem("url").value)?3500000:350000))template.innerHTML=html
  const fragment=template.content
  const field=name=>form.elements.namedItem(name)
+ if(mediaId(field('url').value)&&fragment.querySelector('h1')&&fragment.querySelector('[data-test="mms-product-price"],.pdp-gallery-image')){
+   const gift=mediaGift(mediaFields(fragment,field('url').value))
+   if(gift){
+     for(const key of ['title','image','description','price','category']){
+       const el=field(key)
+       if(gift[key]&&(!el.value||el.value===el.defaultValue||key==='category'&&el.value==='Altro'))el.value=gift[key]
+     }
+     field('image').dispatchEvent(new Event('change'))
+     form.querySelector('#pasteFeedback').textContent='Scheda MediaWorld importata. Controlla prima di salvare.'
+     return
+   }
+ }
  const getText=selector=>fragment.querySelector(selector)?.textContent.trim().replace(/\s+/g,' ')||''
  const amount=/(?:€|£|\$|\bEUR\b|\bUSD\b|\bGBP\b)\s*\d[\d.,]*|\d[\d.,]*\s*(?:€|£|\$|\bEUR\b|\bUSD\b|\bGBP\b)/i
  const lines=text.split(/\r?\n/).map(s=>s.trim()).filter(s=>s&&!/https?:\/\//i.test(s))
@@ -567,6 +643,7 @@ function edit(g={},notice=''){
  const currencies=[...new Set(['EUR','USD','GBP','CHF',g.currency].filter(Boolean))]
  show(g.id?'Modifica regalo':'Aggiungi regalo',`${notice?`<p class="notice">${h(notice)}</p>`:''}
  <form id="editor">
+ ${canPaste&&mediaId(g.url)?'<a href="#mediaworld" class="outline" target="_blank" rel="noopener">Importa con il preferito MediaWorld</a>':''}
  ${canPaste?'<label>Dettagli copiati dal negozio<input type="text" id="pasteProduct" autocomplete="off" placeholder="Incolla qui nome e prezzo…"><small id="pasteFeedback" role="status">Seleziona anche la foto per includerla, quando disponibile.</small></label>':''}
  <div class="summary">${images.length>1?'<button type="button" class="photoChoice" id="nextPhoto" aria-label="Cambia foto del regalo">':''}<div id="preview">${photo(g)}</div>${images.length>1?'<span aria-live="polite">Cambia · 1/'+images.length+'</span></button>':''}<label>Nome del regalo<input required maxlength="170" name="title" value="${h(g.title)}" placeholder="Il tuo desiderio"></label></div>
  <div class="fields"><label>Occasione<select name="occasion">${options(state.lists,g.occasion||(occasion==='Tutti'?'Natale':occasion))}</select></label>
